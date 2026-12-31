@@ -3,41 +3,56 @@ import {
   CreateStartUpPageContainer, OsEventTypeList, RebuildPageContainer, StartUpPageCreateResult,
   TextContainerProperty, TextContainerUpgrade, waitForEvenAppBridge, type EvenHubEvent,
 } from '@evenrealities/even_hub_sdk'
-import { CODE_WIDTH, HEADLINE_LINES, HEADLINE_WIDTH, LINE, SCREEN_WIDTH, listPage, storyPage } from './layout.ts'
+import { BADGE, HEADER_X, HEADLINE_LINES, HEADLINE_WIDTH, HEADLINE_X, LINE, SCREEN_WIDTH, listPage, storyPage } from './layout.ts'
 import type { Gesture, State } from './reader.ts'
 import type { Store } from './feed.ts'
 
-interface Box { id: number; name: string; x: number; y: number; w: number; h: number; text: string; color: number; capture?: boolean }
+interface Box { id: number; name: string; x: number; y: number; w: number; h: number; text: string; color: number; capture?: boolean; badge?: boolean }
 
 const BRIGHT = 4
+const MEDIUM = 3
 const DIM = 2
+const BADGE_OUTLINE = 9
+const BADGE_INSET = BADGE.border + BADGE.padding
+/** Space between one headline and the next. */
+const ROW_GAP = 6
+const rowTop = (i: number) => BADGE_INSET + i * (LINE * HEADLINE_LINES + ROW_GAP)
 
-function boxesFor(state: State, now: Date): Box[] {
+/** The source letters in a rounded box. The leading space centres them; `y` is the top of the text beside it. */
+const badge = (id: number, name: string, x: number, y: number, code: string, color: number): Box =>
+  ({ id, name, x, y: y - BADGE_INSET, w: BADGE.width, h: BADGE.height, text: ` ${code}`, color, badge: true })
+
+export function boxesFor(state: State, now: Date): Box[] {
   if (state.view === 'story') {
     const page = storyPage(state.items[state.index], now)
     return [
-      { id: 11, name: 'story-top', x: 0, y: 0, w: SCREEN_WIDTH, h: LINE, text: page.header, color: DIM },
-      { id: 12, name: 'story-body', x: 0, y: 34, w: SCREEN_WIDTH, h: 288 - 34, text: page.body, color: BRIGHT, capture: true },
+      badge(13, 'story-code', 0, BADGE_INSET, page.code, BRIGHT),
+      { id: 11, name: 'story-top', x: HEADER_X, y: BADGE_INSET, w: SCREEN_WIDTH - HEADER_X, h: LINE, text: page.header, color: DIM },
+      { id: 12, name: 'story-body', x: 0, y: 40, w: SCREEN_WIDTH, h: 288 - 40, text: page.body, color: BRIGHT, capture: true },
     ]
   }
+  // A page holds eight text boxes at most, and a full list uses all eight. So one box holds the arrow for the
+  // first two rows, and another holds the third row's arrow with the footer three lines below it.
   const page = listPage(state, now)
+  const arrow = (i: number) => (page.rows[i].code && page.rows[i].bright ? '▶' : ' ')
   const height = LINE * HEADLINE_LINES
   return [
+    // Three text lines are 6 pixels less than a row, so the error is split: 3 low on the first row, 3 high on the second.
+    { id: 8, name: 'arrow', x: 0, y: rowTop(0) + ROW_GAP / 2, w: BADGE.x, h: height + LINE, text: `${arrow(0)}\n\n\n${arrow(1)}`, color: BRIGHT },
+    // This box takes the swipes: it never overflows, so every swipe reaches the app instead of scrolling the text.
+    { id: 7, name: 'footer', x: 0, y: rowTop(2), w: SCREEN_WIDTH, h: height + LINE, text: `${arrow(2)}\n\n\n${page.footer}`, color: MEDIUM, capture: true },
     ...page.rows.flatMap((row, i): Box[] => {
-      const y = i * (height + 6)
+      const y = rowTop(i)
       const color = row.bright ? BRIGHT : DIM
-      return [
-        { id: 1 + i, name: `code-${i}`, x: 0, y, w: CODE_WIDTH, h: LINE, text: row.code, color },
-        { id: 4 + i, name: `head-${i}`, x: CODE_WIDTH, y, w: HEADLINE_WIDTH, h: height, text: row.headline, color },
-      ]
+      const headline: Box = { id: 4 + i, name: `head-${i}`, x: HEADLINE_X, y, w: HEADLINE_WIDTH, h: height, text: row.headline, color }
+      return row.code ? [badge(1 + i, `code-${i}`, BADGE.x, y, row.code, color), headline] : [headline]
     }),
-    // The one-line footer takes the swipes: it never overflows, so every swipe reaches the app.
-    { id: 7, name: 'footer', x: 0, y: 288 - LINE, w: SCREEN_WIDTH, h: LINE, text: page.footer, color: DIM, capture: true },
   ]
 }
 
 const container = (b: Box) => new TextContainerProperty({
-  xPosition: b.x, yPosition: b.y, width: b.w, height: b.h, borderWidth: 0, paddingLength: 0,
+  xPosition: b.x, yPosition: b.y, width: b.w, height: b.h,
+  borderWidth: b.badge ? BADGE.border : 0, borderColor: BADGE_OUTLINE, borderRadius: b.badge ? 8 : 0, paddingLength: b.badge ? BADGE.padding : 0,
   containerID: b.id, containerName: b.name, content: b.text, textColor: b.color, isEventCapture: b.capture ? 1 : 0,
 })
 

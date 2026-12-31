@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
-import { getTextWidth, measureTextWrap } from '@evenrealities/pretext'
+import { measureTextWrap } from '@evenrealities/pretext'
 import { ago, fitLines, listPage, storyPage, HEADLINE_WIDTH } from '../layout.ts'
 import { loaded, start, type Item, type News } from '../reader.ts'
 
@@ -19,10 +19,15 @@ test('a long headline is cut to three lines at a word, a short one is untouched'
   assert.ok(measureTextWrap(fitLines('x'.repeat(900), HEADLINE_WIDTH, 3), HEADLINE_WIDTH).lineCount <= 3)
 })
 
+test('a line exactly as wide as the box counts as too long, because the display wraps it', () => {
+  const headline = 'Documents show Chinese chipmakers rely heavily on foreign machinery and expertise; SemiAnalysis says China produced just five immersion DUV machines in 2026'
+  assert.deepEqual(measureTextWrap(headline, 504).lineWidths, [454, 504, 453])
+  assert.match(fitLines(headline, 504, 3), /…$/)
+})
+
 test('the list marks the selected headline and dims the others', () => {
   const page = listPage(state(item(), item({ id: '2', s: 'DN' })), now)
-  assert.deepEqual(page.rows.map((r) => [r.code.trim(), r.bright]), [['▶ TM', true], ['DN', false], ['', false]])
-  assert.ok(Math.abs(getTextWidth('▶ DN') - getTextWidth(page.rows[1].code)) <= 3, 'codes line up')
+  assert.deepEqual(page.rows.map((r) => [r.code, r.bright]), [['TM', true], ['DN', false], ['', false]])
   assert.equal(page.footer, '1/1  ·  end  ·  updated 14 min ago')
 })
 
@@ -33,7 +38,8 @@ test('saved news says so', () => {
 
 test('a summary page shows source, byline, age, full headline and summary', () => {
   const page = storyPage(item(), now)
-  assert.equal(page.header, 'TM  ·  Ann Lee/Reuters  ·  2 h ago')
+  assert.equal(page.code, 'TM')
+  assert.equal(page.header, 'Ann Lee/Reuters  ·  2 h ago')
   assert.equal(page.body, 'A headline\n\nA summary.')
 })
 

@@ -42,8 +42,8 @@ This only works while the computer is on, and the news is as old as your last
    saves the news to a branch named `feed`.
 2. In the repository's Actions tab, check that "Update the news" has finished.
 3. Copy `.env.example` to `.env` and put in your GitHub name and repository.
-4. In `app.json`, change `package_id` to your own, such as `com.yourname.news`
-   (lowercase letters and numbers only).
+4. If this is your own copy, change `package_id` in `app.json` to something like
+   `com.yourname.news` (lowercase letters and numbers only).
 5. Run `npm run pack`. It creates `g2-news.ehpk`.
 6. Upload that file in the Even Hub developer portal and promote it to Beta with
    yourself as a tester. Private builds do not appear in the glasses menu.
