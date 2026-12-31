@@ -1,0 +1,16 @@
+{
+  "package_id": "com.example.gtwonews",
+  "edition": "202601",
+  "name": "G2 News",
+  "version": "0.1.0",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "Downloads the headlines and summaries shown on the glasses.",
+      "whitelist": ["https://raw.githubusercontent.com"]
+    }
+  ],
+  "supported_languages": ["en"]
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>G2 News</title>
+    <style>
+      :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+      body { margin: 0 auto; padding: 24px 20px; max-width: 34rem; }
+      h1 { margin: 0; font-size: 1.4rem; }
+      #status { margin: 4px 0 24px; }
+      dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0 0 24px; }
+      dt { font-weight: 600; }
+      dd { margin: 0; }
+      h2 { margin: 0 0 8px; font-size: 1rem; }
+    </style>
+  </head>
+  <body>
+    <h1>G2 News</h1>
+    <p id="status">Connecting to your glasses…</p>
+    <h2>On the glasses</h2>
+    <dl>
+      <dt>Swipe</dt><dd>Next or previous headline</dd>
+      <dt>Press</dt><dd>Open the summary</dd>
+      <dt>Double press</dt><dd>Go back, or exit from the list</dd>
+      <dt>Swipe up at the top</dt><dd>Check for new stories</dd>
+    </dl>
+    <h2>Sources</h2>
+    <dl>
+      <dt>TM</dt><dd>Techmeme</dd>
+      <dt>HN</dt><dd>Hacker News</dd>
+      <dt>DN</dt><dd>Democracy Now!</dd>
+      <dt>AR</dt><dd>Ars Technica</dd>
+      <dt>4M</dt><dd>404 Media</dd>
+      <dt>RW</dt><dd>Rest of World</dd>
+    </dl>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

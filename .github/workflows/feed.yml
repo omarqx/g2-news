@@ -1,0 +1,42 @@
+name: Update the news
+
+on:
+  schedule:
+    - cron: '7,37 * * * *' # about every 30 minutes; GitHub can run it late
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['feed/**', '.github/workflows/feed.yml']
+
+permissions:
+  contents: write # to update the "feed" branch
+
+concurrency:
+  group: feed
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GIT_AUTHOR_NAME: github-actions[bot]
+      GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --omit=dev
+      - name: Get the last published news
+        run: |
+          mkdir -p public
+          if git fetch --quiet --depth=1 origin feed; then
+            git show FETCH_HEAD:news.json > public/news.json
+          else
+            echo "First run: nothing published yet"
+          fi
+      - run: npm run feed
+      - run: bash feed/publish.sh
